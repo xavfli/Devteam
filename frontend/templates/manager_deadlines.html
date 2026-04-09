@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% load i18n_tags %}
+
+{% block title %}{% tr "Deadline Alerts" %}{% endblock %}
+
+{% block content %}
+<div class="hero-panel mb-4">
+    <span class="terminal-label">$ manager --deadlines</span>
+    <h1 class="h3 mb-1">{% tr "Deadline alert log" %}</h1>
+    <p class="text-muted mb-0">{% tr "Kechikayotgan vazifalar shu yerda alohida bo'lim bo'lib ko'rsatiladi." %}</p>
+</div>
+
+<section class="mb-4">
+    <div class="row g-3">
+        {% for task in late_tasks %}
+            <div class="col-md-4">
+                <a class="deadline-log-item deadline-log-grid-item text-decoration-none h-100" href="{% url 'project_detail' task.project.id %}">
+                    <strong>{{ task.title }}</strong>
+                    <span>{% tr "Loyiha:" %} {{ task.project.name }}</span>
+                    <span>{% tr "Developer:" %} {{ task.assigned_to.username }}</span>
+                    <span>{% tr "Deadline:" %} {{ task.deadline }} | {{ task.deadline_label }}</span>
+                    <span>{% tr "Progress:" %} {{ task.calculated_progress }}%</span>
+                </a>
+            </div>
+        {% empty %}
+            <p class="text-muted mb-0">{% tr "Kechikayotgan vazifa yo'q." %}</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+
+{% block title %}Build Progress{% endblock %}
+
+{% block content %}
+<div class="hero-panel mb-4">
+    <span class="terminal-label">$ manager --progress</span>
+    <h1 class="h3 mb-1">Build progress grafigi</h1>
+    <p class="text-muted mb-0">Har bir loyiha bo'yicha bajarilgan tasklar ulushi foizlarda ko'rsatiladi.</p>
+</div>
+
+<div class="card dev-panel">
+    <div class="card-body">
+        <h2 class="h5 mb-3">Loyiha progressi</h2>
+        <canvas id="projectChart" data-labels="{{ chart_labels|safe }}" data-values="{{ chart_values|safe }}"></canvas>
+    </div>
+</div>
+{% endblock %}

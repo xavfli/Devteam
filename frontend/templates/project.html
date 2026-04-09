@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+{% load progress_tags %}
+{% load i18n_tags %}
+
+{% block title %}{{ project.name }}{% endblock %}
+
+{% block content %}
+<div class="hero-panel d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <span class="terminal-label">$ open project/{{ project.id }}</span>
+        <h1 class="h3 mb-1">{{ project.name }}</h1>
+        <p class="text-muted mb-0">{{ project.description }}</p>
+    </div>
+    <div class="d-flex gap-2">
+        <button class="btn btn-dev-secondary" type="button" onclick="history.back()">{% tr "Orqaga qaytish" %}</button>
+        {% if can_manage_project %}
+            <a class="btn btn-dev-primary" href="{% url 'task_create' %}?project={{ project.id }}">+ {% tr "Issue/Vazifa" %}</a>
+            <form method="post" action="{% url 'project_delete' project.id %}" onsubmit="return confirm('Loyiha va uning barcha vazifalari o‘chirilsinmi?');">
+                {% csrf_token %}
+                <button class="btn btn-danger" type="submit">{% tr "Loyihani o'chirish" %}</button>
+            </form>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card dev-panel mb-4">
+    <div class="card-body">
+        <h2 class="h5">{% tr "Loyiha jarayoni" %}</h2>
+        <p class="text-muted mb-3">
+            {% tr "Bu foiz developer progressi emas, balki loyiha bo'yicha yakunlangan vazifalar ulushini ko'rsatadi:" %}
+            {{ project_done_tasks }}/{{ project_total_tasks }} {% tr "task bajarilgan." %}
+        </p>
+        <div class="progress mb-3">
+            <div class="progress-bar {{ project_progress|progress_color_class }}" style="width: {{ project_progress }}%">{{ project_progress }}%</div>
+        </div>
+        <div class="row g-3">
+            <div class="col-md-3 col-sm-6">
+                <div class="stat-card h-100">
+                    <span>{% tr "Yakunlangan" %}</span>
+                    <strong class="text-success">{{ project_done_tasks }}</strong>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="stat-card h-100">
+                    <span>{% tr "Jarayonda" %}</span>
+                    <strong class="text-info">{{ project_in_progress_tasks }}</strong>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="stat-card h-100">
+                    <span>{% tr "Yangi" %}</span>
+                    <strong class="text-warning">{{ project_todo_tasks }}</strong>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="stat-card h-100">
+                    <span>{% tr "Kechikkan" %}</span>
+                    <strong class="text-danger">{{ project_late_tasks }}</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h2 class="h5 mb-3">{% tr "Dasturchilar va ularning progressi" %}</h2>
+<div class="row g-3 mb-4">
+    {% for stat in developer_stats %}
+        <div class="col-md-4">
+            <a class="card developer-card text-decoration-none h-100" href="{% url 'developer_profile' stat.developer.id %}">
+                <div class="card-body">
+                    <h3 class="h6">{{ stat.developer.get_full_name|default:stat.developer.username }}</h3>
+                    <p class="text-muted mb-2">{{ stat.developer.profile.get_specialization_display|trf }}</p>
+                    <p class="text-muted mb-2">{{ stat.developer.profile.phone_number|default:"Telefon kiritilmagan"|trf }}</p>
+                    <p class="text-muted mb-2">{% tr "Jami:" %} {{ stat.total }} | {% tr "Done:" %} {{ stat.done }}</p>
+                    <p class="text-muted mb-2">{% tr "Loyiha bo'yicha bajarilish:" %} {{ stat.completion_percent }}%</p>
+                    <div class="progress">
+                        <div class="progress-bar {{ stat.completion_percent|progress_color_class }}" style="width: {{ stat.completion_percent }}%">{{ stat.completion_percent }}%</div>
+                    </div>
+                </div>
+            </a>
+        </div>
+    {% empty %}
+        <p class="text-muted">{% tr "Bu loyihada hali developer yo'q." %}</p>
+    {% endfor %}
+</div>
+
+{% if can_manage_project %}
+<div class="card dev-panel">
+    <div class="card-body">
+        <h2 class="h5">{% tr "Vazifalar" %}</h2>
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                <tr>
+                    <th>{% tr "Vazifa" %}</th>
+                    <th>{% tr "Developer" %}</th>
+                    <th>{% tr "Status" %}</th>
+                    <th>{% tr "Deadline" %}</th>
+                    <th>{% tr "Qolgan vaqt" %}</th>
+                    <th>{% tr "Progress:" %}</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for task in tasks %}
+                    <tr class="{% if task.is_late %}table-danger{% endif %}">
+                        <td>{{ task.title }}</td>
+                        <td>
+                            <a class="developer-link" href="{% url 'developer_profile' task.assigned_to.id %}">
+                                {{ task.assigned_to.username }}
+                            </a>
+                        </td>
+                        <td>{{ task.get_status_display|trf }}</td>
+                        <td>{{ task.deadline }}</td>
+                        <td>{{ task.deadline_label }}</td>
+                        <td>{{ task.calculated_progress }}%</td>
+                        <td>
+                            <div class="d-flex gap-2">
+                                <a class="btn btn-sm btn-dev-secondary" href="{% url 'task_detail' task.id %}">{% tr "Ochish" %}</a>
+                                {% if can_manage_project %}
+                                    <form method="post" action="{% url 'task_delete' task.id %}" onsubmit="return confirm('Vazifa o‘chirilsinmi?');">
+                                        {% csrf_token %}
+                                        <button class="btn btn-sm btn-danger" type="submit">{% tr "O'chirish" %}</button>
+                                    </form>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

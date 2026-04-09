@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% load i18n_tags %}
+
+{% block title %}{% tr "Yaqin Deadline" %}{% endblock %}
+
+{% block content %}
+<div class="hero-panel mb-4">
+    <span class="terminal-label">$ developer --upcoming</span>
+    <h1 class="h3 mb-1">{% tr "Yaqin deadline" %}</h1>
+    <p class="text-muted mb-0">{% tr "Deadlinega aynan 2 kun qolgan vazifalar shu yerda alohida ko'rsatiladi." %}</p>
+</div>
+
+{% if ring_tasks %}
+<section class="incoming-call mb-4" data-ring="true">
+    <div class="incoming-call-head">
+        <div class="bell-icon" aria-hidden="true">🔔</div>
+        <div>
+            <h2 class="h4 mb-1">{% tr "Managerdan vazifa qo'ng'irog'i" %}</h2>
+            <p class="mb-0">{% tr "Yaqin topshirilishi kerak bo'lgan vazifalarni shu yerda kuzatasiz." %}</p>
+        </div>
+    </div>
+    <div class="call-list">
+        {% for task in ring_tasks %}
+            <div class="call-task-row">
+                <a class="call-task-main" href="{% url 'task_detail' task.id %}">
+                    <span>
+                        <b>{{ task.project.name }}</b>
+                        <em>{{ task.title }}</em>
+                    </span>
+                    <strong>{{ task.deadline_label }}</strong>
+                </a>
+                <a class="call-manager-profile" href="{% url 'manager_profile' task.project.manager.id %}">
+                    <span class="mini-avatar">{{ task.project.manager.username|first }}</span>
+                    <span>
+                        <small>{% tr "Manager profili" %}</small>
+                        <b>{{ task.project.manager.get_full_name|default:task.project.manager.username }}</b>
+                    </span>
+                </a>
+            </div>
+        {% endfor %}
+    </div>
+    <button class="btn btn-dev-primary" type="button" id="ringButton">{% tr "Qo'ng'iroq signalini chalish" %}</button>
+</section>
+{% else %}
+<div class="card dev-panel">
+    <div class="card-body">
+        <p class="text-muted mb-0">{% tr "Hozircha 2 kun qolgan vazifa yo'q." %}</p>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% load i18n_tags %}
+
+{% block title %}{% tr "Profilni tahrirlash" %}{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+    <button class="btn btn-dev-secondary" type="button" onclick="history.back()">{% tr "Orqaga qaytish" %}</button>
+</div>
+
+<div class="card dev-panel">
+    <div class="card-body">
+        <span class="terminal-label">$ profile edit {{ target_user.username }}</span>
+        <h1 class="h4 mb-3">{% tr "Profilni tahrirlash" %}: {{ target_user.get_full_name|default:target_user.username }}</h1>
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button class="btn btn-dev-primary" type="submit">{% tr "Saqlash" %}</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

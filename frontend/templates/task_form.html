@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+
+{% block title %}Vazifa yaratish{% endblock %}
+
+{% block content %}
+<div class="card dev-panel">
+    <div class="card-body">
+        <span class="terminal-label">$ issue create</span>
+        <h1 class="h4 mb-3">Yangi vazifa</h1>
+        <form method="post">
+            {% csrf_token %}
+            {% if fixed_project %}
+                <div class="mb-3">
+                    <label class="form-label">Loyiha</label>
+                    <input class="form-control" type="text" value="{{ fixed_project.name }}" readonly>
+                    {{ form.project }}
+                    <div class="form-text">Loyiha avtomatik tanlandi va o'zgartirilmaydi.</div>
+                </div>
+                <p>{{ form.title.label_tag }} {{ form.title }}</p>
+                <p>{{ form.description.label_tag }} {{ form.description }}</p>
+                <p>{{ form.assigned_to.label_tag }} {{ form.assigned_to }}</p>
+                <p>{{ form.start_date.label_tag }} {{ form.start_date }}</p>
+                <p>{{ form.deadline.label_tag }} {{ form.deadline }}</p>
+                <p>{{ form.priority.label_tag }} {{ form.priority }}</p>
+            {% else %}
+                {{ form.as_p }}
+            {% endif %}
+            <button class="btn btn-dev-primary" type="submit">Biriktirish</button>
+            <button class="btn btn-dev-secondary" type="button" onclick="history.back()">Orqaga qaytish</button>
+            <a class="btn btn-dev-secondary" href="{% url 'dashboard' %}">Bekor qilish</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

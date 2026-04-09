@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% load progress_tags %}
+{% load i18n_tags %}
+
+{% block title %}{% tr "Bajarildi" %}{% endblock %}
+
+{% block content %}
+<div class="hero-panel mb-4">
+    <span class="terminal-label">$ developer --completed</span>
+    <h1 class="h3 mb-1">{% tr "Bajarildi" %}</h1>
+    <p class="text-muted mb-0">{% tr "Bu bo'limda tugatilgan vazifalar ko'rsatiladi." %}</p>
+</div>
+
+<div class="row g-3">
+    {% for task in completed_tasks %}
+        <div class="col-md-6">
+            <div class="card task-card h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <h2 class="h5">{{ task.title }}</h2>
+                        <span class="badge text-bg-success">{{ task.get_status_display|trf }}</span>
+                    </div>
+                    <p class="text-muted mb-1"><span class="code-path">repo/{{ task.project.name }}</span> | {% tr "Deadline:" %} {{ task.deadline }} | {{ task.deadline_label }}</p>
+                    <p class="text-muted mb-3">
+                        {% tr "Manager profili" %}:
+                        <span class="developer-link">{{ task.project.manager.get_full_name|default:task.project.manager.username }}</span>
+                    </p>
+                    <div class="progress">
+                        <div class="progress-bar {{ task.calculated_progress|progress_color_class }}" style="width: {{ task.calculated_progress }}%">{{ task.calculated_progress }}%</div>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2 mt-3">
+                        <a class="btn btn-sm btn-dev-primary" href="{% url 'task_detail' task.id %}">{% tr "Vazifani ochish" %}</a>
+                        <a class="btn btn-sm btn-dev-secondary" href="{% url 'manager_profile' task.project.manager.id %}">{% tr "Manager profili" %}</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <p class="text-muted">{% tr "Sizda hali bajarilgan vazifa yo'q." %}</p>
+    {% endfor %}
+</div>
+{% endblock %}

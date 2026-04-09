@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% load i18n_tags %}
+
+{% block title %}{% tr "Developer Task Holati" %}{% endblock %}
+
+{% block content %}
+<div class="hero-panel mb-4">
+    <span class="terminal-label">$ manager --developers</span>
+    <h1 class="h3 mb-1">{% tr "Developer task holati" %}</h1>
+    <p class="text-muted mb-0">{% tr "Developerlar kesimida jami tasklar, bajarilganlar va bajarilish foizi ko'rsatiladi." %}</p>
+</div>
+
+<div class="table-responsive card dev-panel">
+    <table class="table align-middle mb-0">
+        <thead>
+        <tr>
+            <th>{% tr "Developer" %}</th>
+            <th>{% tr "Jami" %}</th>
+            <th>{% tr "Bajarilgan" %}</th>
+            <th>{% tr "Vaqtida" %}</th>
+            <th>{% tr "Kechikkan" %}</th>
+            <th>{% tr "Bajarilish foizi" %}</th>
+            <th>{% tr "Eng yaqin deadline" %}</th>
+        </tr>
+        </thead>
+        <tbody>
+        {% for stat in developer_stats %}
+            <tr>
+                <td>
+                    <a class="developer-link" href="{% url 'developer_profile' stat.developer.id %}">
+                        {{ stat.developer.get_full_name|default:stat.developer.username }}
+                    </a>
+                </td>
+                <td>{{ stat.total }}</td>
+                <td>{{ stat.done }}</td>
+                <td>{{ stat.on_time }}</td>
+                <td>{{ stat.late }}</td>
+                <td><span class="badge text-bg-success">{{ stat.completion_percent }}%</span></td>
+                <td>{% if stat.nearest_task %}{{ stat.nearest_task.deadline_label }}{% else %}{% tr "Task yo'q" %}{% endif %}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

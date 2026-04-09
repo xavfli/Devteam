@@ -1,0 +1,218 @@
+{% load static %}
+{% load i18n_tags %}
+<!doctype html>
+<html lang="{{ site_language|default:'uz' }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Team Monitoring{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="{% static 'css/style.css' %}" rel="stylesheet">
+</head>
+<body>
+<div class="app-shell">
+{% if user.is_authenticated %}
+    <div class="workspace-shell">
+        <aside class="workspace-sidebar" id="workspaceSidebar">
+            <div class="sidebar-brand">
+                <a class="sidebar-brand-link" href="{% url 'dashboard' %}">
+                    <span class="sidebar-brand-badge">&lt;/&gt;</span>
+                    <span>
+                        <strong>DevTeam Monitor</strong>
+                        <small>
+                            {% if user.profile.role == 'manager' %}
+                                {% tr "Project boshqaruvi markazi" %}
+                            {% else %}
+                                {% tr "Developer ish maydoni" %}
+                            {% endif %}
+                        </small>
+                    </span>
+                </a>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="sidebar-section-label">{% tr "Asosiy" %}</div>
+                <a class="sidebar-link {% if request.resolver_match.url_name == 'dashboard' %}is-active{% endif %}" href="{% url 'dashboard' %}">
+                    <span class="sidebar-icon">▣</span>
+                    <span>{% tr "Dashboard" %}</span>
+                </a>
+
+                {% if user.profile.role == 'manager' %}
+                    <div class="sidebar-section-label">{% tr "Boshqaruv" %}</div>
+                    <a class="sidebar-link {% if request.resolver_match.url_name == 'manager_projects' %}is-active{% endif %}" href="{% url 'manager_projects' %}">
+                        <span class="sidebar-icon">▧</span>
+                        <span>{% tr "Loyihalar" %}</span>
+                    </a>
+                    <a class="sidebar-link {% if request.resolver_match.url_name == 'manager_completed' %}is-active{% endif %}" href="{% url 'manager_completed' %}">
+                        <span class="sidebar-icon">✓</span>
+                        <span>{% tr "Bajarildi" %}</span>
+                    </a>
+                    <a class="sidebar-link {% if request.resolver_match.url_name == 'manager_deadlines' %}is-active{% endif %}" href="{% url 'manager_deadlines' %}">
+                        <span class="sidebar-icon">!</span>
+                        <span>{% tr "Deadline alerts" %}</span>
+                    </a>
+                    <a class="sidebar-link {% if request.resolver_match.url_name == 'manager_developers' %}is-active{% endif %}" href="{% url 'manager_developers' %}">
+                        <span class="sidebar-icon">◨</span>
+                        <span>{% tr "Developer holati" %}</span>
+                    </a>
+                    <a class="sidebar-link {% if request.resolver_match.url_name == 'project_create' %}is-active{% endif %}" href="{% url 'project_create' %}">
+                        <span class="sidebar-icon">▤</span>
+                        <span>{% tr "Yangi loyiha" %}</span>
+                    </a>
+                    <a class="sidebar-link {% if request.resolver_match.url_name == 'developer_create' %}is-active{% endif %}" href="{% url 'developer_create' %}">
+                        <span class="sidebar-icon">◫</span>
+                        <span>{% tr "Dasturchi qo'shish" %}</span>
+                    </a>
+                    <a class="sidebar-link {% if request.resolver_match.url_name == 'manager_profile' %}is-active{% endif %}" href="{% url 'manager_profile' user.id %}">
+                        <span class="sidebar-icon">◎</span>
+                        <span>{% tr "Manager profili" %}</span>
+                    </a>
+                {% else %}
+                    <div class="sidebar-section-label">{% tr "Ishlarim" %}</div>
+                    <a class="sidebar-link {% if request.resolver_match.url_name == 'developer_projects' %}is-active{% endif %}" href="{% url 'developer_projects' %}">
+                        <span class="sidebar-icon">▧</span>
+                        <span>{% tr "Loyihalar" %}</span>
+                    </a>
+                    <a class="sidebar-link {% if request.resolver_match.url_name == 'developer_completed_projects' %}is-active{% endif %}" href="{% url 'developer_completed_projects' %}">
+                        <span class="sidebar-icon">▣</span>
+                        <span>{% tr "Tugatilgan loyihalar" %}</span>
+                    </a>
+                    <a class="sidebar-link {% if request.resolver_match.url_name == 'developer_upcoming' %}is-active{% endif %}" href="{% url 'developer_upcoming' %}">
+                        <span class="sidebar-icon">◔</span>
+                        <span>{% tr "Yaqin deadline" %}</span>
+                    </a>
+                    <a class="sidebar-link {% if request.resolver_match.url_name == 'developer_tasks' %}is-active{% endif %}" href="{% url 'developer_tasks' %}">
+                        <span class="sidebar-icon">▤</span>
+                        <span>{% tr "Mening vazifalarim" %}</span>
+                    </a>
+                    <a class="sidebar-link {% if request.resolver_match.url_name == 'developer_completed' %}is-active{% endif %}" href="{% url 'developer_completed' %}">
+                        <span class="sidebar-icon">✓</span>
+                        <span>{% tr "Bajarildi" %}</span>
+                    </a>
+                    <a class="sidebar-link {% if request.resolver_match.url_name == 'developer_profile' %}is-active{% endif %}" href="{% url 'developer_profile' user.id %}">
+                        <span class="sidebar-icon">◎</span>
+                        <span>{% tr "Profilim" %}</span>
+                    </a>
+                    <a class="sidebar-link {% if request.resolver_match.url_name == 'profile_edit' %}is-active{% endif %}" href="{% url 'profile_edit' user.id %}">
+                        <span class="sidebar-icon">✎</span>
+                        <span>{% tr "Profilni tahrirlash" %}</span>
+                    </a>
+                {% endif %}
+            </nav>
+
+            <div class="sidebar-foot">
+                <div class="sidebar-mini-card">
+                    <span class="sidebar-mini-label">{% tr "Holat" %}</span>
+                    <strong>
+                        {% if user.profile.role == 'manager' %}
+                            {% tr "Bosh mutaxassis" %}
+                        {% else %}
+                            {% tr "Developer" %}
+                        {% endif %}
+                    </strong>
+                    <small>@{{ user.username }}</small>
+                </div>
+                <form method="post" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button class="btn btn-outline-light btn-sm w-100" type="submit">{% tr "Chiqish" %}</button>
+                </form>
+            </div>
+        </aside>
+
+        <div class="workspace-main">
+            <header class="workspace-topbar">
+                <div class="topbar-left">
+                    <button class="sidebar-toggle" type="button" id="sidebarToggle" aria-label="{% tr 'Menu' %}">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </button>
+                    <div>
+                        <div class="topbar-title">{% block page_title %}{% tr "Project Monitoring Center" %}{% endblock %}</div>
+                        <div class="topbar-subtitle">
+                            {% if user.profile.role == 'manager' %}
+                                {% tr "Loyihalar, vazifalar va deadline nazorati" %}
+                            {% else %}
+                                {% tr "Vazifalar, topshirishlar va deadline kuzatuvi" %}
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                <div class="topbar-right">
+                    <div class="topbar-clock">
+                        <small>{% tr "Server vaqti" %}</small>
+                        <strong>{% now "d.m.Y | H:i" %}</strong>
+                    </div>
+                    <form class="topbar-language-form" method="post" action="{% url 'set_language' %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                        <select class="form-select topbar-language-select" name="language" onchange="this.form.submit()" aria-label="Language">
+                            {% for code, label in site_languages %}
+                                <option value="{{ code }}" {% if site_language == code %}selected{% endif %}>{{ code|upper }}</option>
+                            {% endfor %}
+                        </select>
+                    </form>
+                    {% if user.profile.role == 'developer' %}
+                        <div class="notification-menu">
+                            <button class="notification-bell" type="button" aria-label="{% tr 'Xabarnomalar' %}">
+                                <span class="bell-shape">!</span>
+                                <span class="notification-count">{{ deadline_notification_count }}</span>
+                            </button>
+                            <div class="notification-dropdown">
+                                <div class="notification-title">{% tr "Deadline eslatmalari" %}</div>
+                                {% for task in deadline_notifications %}
+                                    <a class="notification-item" href="{% url 'task_detail' task.id %}">
+                                        <span class="notification-file">▣</span>
+                                        <span>
+                                            <strong>{{ task.title }}</strong>
+                                            <small>{{ task.project.name }} | {{ task.deadline_label }}</small>
+                                            <em>{{ task.deadline }}</em>
+                                            <span class="notification-detail">{% tr "Vazifaga o'tish" %}</span>
+                                        </span>
+                                    </a>
+                                {% empty %}
+                                    <div class="notification-empty">{% tr "Tugallanmagan vazifa yo'q." %}</div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    {% endif %}
+                    <div class="profile-menu">
+                        {% if user.profile.role == 'manager' %}
+                            <a class="profile-avatar-btn" href="{% url 'manager_profile' user.id %}" aria-label="{% tr 'Profil' %}">
+                                <img src="{{ user.profile.avatar_url }}" alt="{% tr 'Profil' %}">
+                            </a>
+                        {% else %}
+                            <a class="profile-avatar-btn" href="{% url 'developer_profile' user.id %}" aria-label="{% tr 'Profil' %}">
+                                <img src="{{ user.profile.avatar_url }}" alt="{% tr 'Profil' %}">
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </header>
+
+            <main class="workspace-content app-container py-4">
+{% else %}
+    <main class="container-fluid app-container py-4">
+{% endif %}
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{% tr 'Yopish' %}"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+{% if user.is_authenticated %}
+        </div>
+    </div>
+{% endif %}
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="{% static 'js/app.js' %}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

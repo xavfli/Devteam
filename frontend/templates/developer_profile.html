@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+{% load i18n_tags %}
+
+{% block title %}{{ developer.get_full_name|default:developer.username }}{% endblock %}
+
+{% block content %}
+<div class="hero-panel mb-4">
+    <span class="terminal-label">$ whoami --developer</span>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div class="d-flex align-items-center gap-3">
+            <img class="avatar-lg" src="{{ profile.avatar_url }}" alt="{% tr 'Developer' %}">
+            <div>
+                <h1 class="h2 mb-1">{{ developer.get_full_name|default:developer.username }}</h1>
+                <p class="text-muted mb-0">{{ profile.get_specialization_display|trf }} | @{{ developer.username }}</p>
+            </div>
+        </div>
+        <div>
+            <button class="btn btn-dev-secondary me-2" type="button" onclick="history.back()">{% tr "Orqaga qaytish" %}</button>
+            {% if profile.telegram_username %}
+                <a class="btn btn-dev-primary" href="{{ profile.telegram_url }}" target="_blank" rel="noopener">{% tr "Telegram profil" %}</a>
+            {% else %}
+                <span class="badge text-bg-secondary">{% tr "Telegram ulanmagan" %}</span>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="card dev-panel mb-4">
+    <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <h2 class="h5 mb-1">{% tr "Jamoa holati" %}</h2>
+            <p class="text-muted mb-0">{% if developer.is_active %}{% tr "Developer faol jamoada." %}{% else %}{% tr "Developer jamoadan chiqarilgan." %}{% endif %}</p>
+        </div>
+        {% if can_manage_developer and developer.is_active %}
+            <form method="post" action="{% url 'developer_remove' developer.id %}" onsubmit="return confirm('Developer jamoadan chiqarilsinmi? Tasklar saqlanib qoladi.');">
+                {% csrf_token %}
+                <button class="btn btn-danger" type="submit">{% tr "Jamoadan chiqarish" %}</button>
+            </form>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="stat-card">
+            <span>{% tr "Jami task" %}</span>
+            <strong>{{ stats.total }}</strong>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <span>{% tr "Bajarilgan" %}</span>
+            <strong>{{ stats.done }}</strong>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <span>{% tr "Vaqtida" %}</span>
+            <strong>{{ stats.on_time }}</strong>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <span>{% tr "Samaradorlik" %}</span>
+            <strong>{{ stats.efficiency }}%</strong>
+        </div>
+    </div>
+</div>
+
+<div class="card dev-panel mb-4">
+    <div class="card-body">
+        <h2 class="h4">{% tr "Profil ma'lumotlari" %}</h2>
+        <dl class="row mb-0">
+            <dt class="col-sm-3">{% tr "Rol" %}</dt>
+            <dd class="col-sm-9">{{ profile.get_role_display|trf }}</dd>
+            <dt class="col-sm-3">{% tr "Yo'nalish" %}</dt>
+            <dd class="col-sm-9">{{ profile.get_specialization_display|trf }}</dd>
+            <dt class="col-sm-3">Telegram</dt>
+            <dd class="col-sm-9">
+                {% if profile.telegram_username %}
+                    <a href="{{ profile.telegram_url }}" target="_blank" rel="noopener">@{{ profile.telegram_username }}</a>
+                {% else %}
+                    {% tr "Kiritilmagan" %}
+                {% endif %}
+            </dd>
+            <dt class="col-sm-3">{% tr "Telefon" %}</dt>
+            <dd class="col-sm-9">{{ profile.phone_number|default:"Kiritilmagan"|trf }}</dd>
+            <dt class="col-sm-3">{% tr "Bot chat id" %}</dt>
+            <dd class="col-sm-9">{{ profile.telegram_chat_id|default:"Kiritilmagan"|trf }}</dd>
+        </dl>
+    </div>
+</div>
+
+<div class="card dev-panel">
+    <div class="card-body">
+        <h2 class="h4">{% tr "Developer vazifalari" %}</h2>
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                <tr>
+                    <th>{% tr "Vazifa" %}</th>
+                    <th>{% tr "Loyiha" %}</th>
+                    <th>{% tr "Status" %}</th>
+                    <th>{% tr "Deadline" %}</th>
+                    <th>{% tr "Qolgan vaqt" %}</th>
+                    <th>{% tr "Progress:" %}</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for task in tasks %}
+                    <tr class="{% if task.is_late %}table-danger{% endif %}">
+                        <td><a class="developer-link" href="{% url 'task_detail' task.id %}">{{ task.title }}</a></td>
+                        <td><a class="developer-link" href="{% url 'project_detail' task.project.id %}">{{ task.project.name }}</a></td>
+                        <td>{{ task.get_status_display|trf }}</td>
+                        <td>{{ task.deadline }}</td>
+                        <td>{{ task.deadline_label }}</td>
+                        <td>{{ task.calculated_progress }}%</td>
+                        <td><a class="btn btn-sm btn-dev-secondary" href="{% url 'task_detail' task.id %}">{% tr "Ochish" %}</a></td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-muted">{% tr "Bu developerga hali vazifa berilmagan." %}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

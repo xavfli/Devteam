@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% load progress_tags %}
+{% load i18n_tags %}
+
+{% block title %}{% tr "Manager Dashboard" %}{% endblock %}
+
+{% block content %}
+<div class="hero-panel d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <span class="terminal-label">$ manager --dashboard</span>
+        <h1 class="h3 mb-1">{% tr "Bosh mutaxassis workspace" %}</h1>
+        <p class="text-muted mb-0">{% tr "Sprint, vazifa, deadline va developer task bajarilishini bitta joyda kuzating." %}</p>
+    </div>
+</div>
+
+<section class="mb-4">
+    <h2 class="h5 mb-3 section-title">{% tr "Oxirgi loyihalar" %}</h2>
+    <div class="row g-3">
+        {% for project in project_cards_preview %}
+            <div class="col-md-4">
+                <a class="card project-card text-decoration-none h-100" href="{% url 'project_detail' project.id %}">
+                    <div class="card-body">
+                        <span class="code-path">src/projects/{{ project.id }}</span>
+                        <h3 class="h5">{{ project.name }}</h3>
+                        <p class="text-muted mb-2">{{ project.task_count }} {% tr "ta issue" %} | {{ project.done_count }} {% tr "tasi bajarilgan" %}</p>
+                        <div class="progress mb-2" role="progressbar" aria-label="progress">
+                            <div class="progress-bar {{ project.progress_percent|progress_color_class }}" style="width: {{ project.progress_percent }}%">{{ project.progress_percent }}%</div>
+                        </div>
+                        <span class="badge dev-badge">{% tr "boardni ochish" %}</span>
+                    </div>
+                </a>
+            </div>
+        {% empty %}
+            <p class="text-muted">{% tr "Hali loyiha yo'q. Birinchi loyihani yarating." %}</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

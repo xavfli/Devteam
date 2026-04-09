@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+{% load progress_tags %}
+{% load i18n_tags %}
+
+{% block title %}{{ manager.get_full_name|default:manager.username }}{% endblock %}
+
+{% block content %}
+<div class="hero-panel mb-4">
+    <span class="terminal-label">$ whoami --manager</span>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div class="d-flex align-items-center gap-3">
+            <img class="avatar-lg" src="{{ profile.avatar_url }}" alt="{% tr 'Manager profili' %}">
+            <div>
+                <h1 class="h2 mb-1">{{ manager.get_full_name|default:manager.username }}</h1>
+                <p class="text-muted mb-0">{{ profile.get_role_display|trf }} | @{{ manager.username }}</p>
+            </div>
+        </div>
+        <div>
+            <button class="btn btn-dev-secondary me-2" type="button" onclick="history.back()">{% tr "Orqaga qaytish" %}</button>
+            {% if profile.telegram_username %}
+                <a class="btn btn-dev-primary" href="{{ profile.telegram_url }}" target="_blank" rel="noopener">{% tr "Telegram profil" %}</a>
+            {% else %}
+                <span class="badge text-bg-secondary">{% tr "Telegram ulanmagan" %}</span>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    {% if can_view_manager_projects %}
+    <div class="col-md-3">
+        <div class="stat-card">
+            <span>{% tr "Loyihalar" %}</span>
+            <strong>{{ projects.count }}</strong>
+        </div>
+    </div>
+    <div class="col-md-3">
+    {% else %}
+    <div class="col-md-4">
+    {% endif %}
+        <div class="stat-card">
+            <span>{% tr "Jami task" %}</span>
+            <strong>{{ task_count }}</strong>
+        </div>
+    </div>
+    {% if can_view_manager_projects %}
+    <div class="col-md-3">
+    {% else %}
+    <div class="col-md-4">
+    {% endif %}
+        <div class="stat-card">
+            <span>{% tr "Bajarilgan" %}</span>
+            <strong>{{ done_count }}</strong>
+        </div>
+    </div>
+    {% if can_view_manager_projects %}
+    <div class="col-md-3">
+    {% else %}
+    <div class="col-md-4">
+    {% endif %}
+        <div class="stat-card">
+            <span>{% tr "Dasturchilar" %}</span>
+            <strong>{{ developer_count }}</strong>
+        </div>
+    </div>
+</div>
+
+<div class="card dev-panel mb-4">
+    <div class="card-body">
+        <h2 class="h4">{% tr "Manager profili" %}</h2>
+        <dl class="row mb-0">
+            <dt class="col-sm-3">{% tr "Rol" %}</dt>
+            <dd class="col-sm-9">{{ profile.get_role_display|trf }}</dd>
+            <dt class="col-sm-3">Telegram</dt>
+            <dd class="col-sm-9">
+                {% if profile.telegram_username %}
+                    <a href="{{ profile.telegram_url }}" target="_blank" rel="noopener">@{{ profile.telegram_username }}</a>
+                {% else %}
+                    {% tr "Kiritilmagan" %}
+                {% endif %}
+            </dd>
+            <dt class="col-sm-3">{% tr "Telefon" %}</dt>
+            <dd class="col-sm-9">{{ profile.phone_number|default:"Kiritilmagan"|trf }}</dd>
+            <dt class="col-sm-3">{% tr "Bot chat id" %}</dt>
+            <dd class="col-sm-9">{{ profile.telegram_chat_id|default:"Kiritilmagan"|trf }}</dd>
+        </dl>
+    </div>
+</div>
+
+{% if can_view_manager_projects %}
+<div class="row g-4">
+    <div class="col-12">
+        <div class="card dev-panel h-100">
+            <div class="card-body">
+                <h2 class="h4">{% tr "Manager loyihalari" %}</h2>
+                <div class="manager-project-grid">
+                {% for project in projects %}
+                    <a class="manager-project-wide text-decoration-none" href="{% url 'project_detail' project.id %}">
+                        <div>
+                            <span class="code-path">project/{{ project.id }}</span>
+                            <strong>{{ project.name }}</strong>
+                            <p class="text-muted mb-0">{{ project.task_count }} {% tr "ta vazifa | Progress:" %} {{ project.progress_percent }}%</p>
+                        </div>
+                        <div class="progress manager-progress-wide">
+                            <div class="progress-bar {{ project.progress_percent|progress_color_class }}" style="width: {{ project.progress_percent }}%">{{ project.progress_percent }}%</div>
+                        </div>
+                    </a>
+                {% empty %}
+                    <p class="text-muted mb-0">{% tr "Hali loyiha yo'q." %}</p>
+                {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

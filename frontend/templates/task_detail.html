@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% load i18n_tags %}
+
+{% block title %}{{ task.title }}{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+    <button class="btn btn-dev-secondary" type="button" onclick="history.back()">{% tr "Orqaga qaytish" %}</button>
+</div>
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card dev-panel">
+            <div class="card-body">
+                <span class="terminal-label">$ task inspect</span>
+                <h1 class="h4">{{ task.title }}</h1>
+                <p class="text-muted">{{ task.project.name }} | {{ task.assigned_to.username }}</p>
+                <p>{{ task.description }}</p>
+                <dl class="row">
+                    <dt class="col-sm-4">{% tr "Muddat" %}</dt>
+                    <dd class="col-sm-8">{{ task.start_date }} - {{ task.deadline }}</dd>
+                    <dt class="col-sm-4">{% tr "Qolgan vaqt" %}</dt>
+                    <dd class="col-sm-8">{{ task.deadline_label }}</dd>
+                    <dt class="col-sm-4">{% tr "Prioritet" %}</dt>
+                    <dd class="col-sm-8">{{ task.get_priority_display|trf }}</dd>
+                    <dt class="col-sm-4">{% tr "Status" %}</dt>
+                    <dd class="col-sm-8">{{ task.get_status_display|trf }}</dd>
+                    <dt class="col-sm-4">{% tr "Holat" %}</dt>
+                    <dd class="col-sm-8">
+                        {% if task.completion_requested %}
+                            {% tr "Manager tasdig'i kutilmoqda" %}
+                        {% elif task.status == 'done' %}
+                            {% tr "Manager tasdiqlagan" %}
+                        {% else %}
+                            {% tr "Tasdiq so'ralmagan" %}
+                        {% endif %}
+                    </dd>
+                    <dt class="col-sm-4">{% tr "Progress:" %}</dt>
+                    <dd class="col-sm-8">{{ task.calculated_progress }}%</dd>
+                    <dt class="col-sm-4">{% tr "Fayl" %}</dt>
+                    <dd class="col-sm-8">
+                        {% if task.submission_file %}
+                            <a href="{{ task.submission_file.url }}">{% tr "Yuklangan faylni ochish" %}</a>
+                        {% else %}
+                            {% tr "Fayl topshirilmagan" %}
+                        {% endif %}
+                    </dd>
+                    <dt class="col-sm-4">{% tr "Developer kommenti" %}</dt>
+                    <dd class="col-sm-8">{{ task.developer_comment|default:"Komment yozilmagan"|trf }}</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card dev-panel">
+            <div class="card-body">
+                <h2 class="h5">{% tr "Commit / topshirish" %}</h2>
+                {% if profile.role == 'developer' %}
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        {{ form.as_p }}
+                        <button class="btn btn-dev-primary" type="submit">{% tr "Yangilash" %}</button>
+                    </form>
+                    {% if task.completion_requested %}
+                        <p class="text-muted mt-3 mb-0">{% tr "Manager tasdig'i kutilmoqda" %}</p>
+                    {% endif %}
+                {% else %}
+                    <p class="text-muted">{% tr "Manager monitoring qiladi va topshirilgan vazifani tasdiqlaydi." %}</p>
+                    {% if task.completion_requested %}
+                        <form method="post" class="mb-3">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="approve_completion">
+                            <button class="btn btn-dev-primary" type="submit">{% tr "Vazifani tasdiqlash" %}</button>
+                        </form>
+                    {% endif %}
+                    <form method="post" action="{% url 'task_delete' task.id %}" onsubmit="return confirm('Vazifa o‘chirilsinmi?');">
+                        {% csrf_token %}
+                        <button class="btn btn-danger" type="submit">{% tr "Vazifani o'chirish" %}</button>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

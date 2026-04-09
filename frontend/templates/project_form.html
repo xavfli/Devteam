@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% load i18n_tags %}
+
+{% block title %}{% tr "Loyiha yaratish" %}{% endblock %}
+
+{% block content %}
+<div class="card dev-panel">
+    <div class="card-body">
+        <span class="terminal-label">$ repo init</span>
+        <h1 class="h4 mb-3">{% tr "Yangi loyiha" %}</h1>
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button class="btn btn-dev-primary" type="submit">{% tr "Saqlash" %}</button>
+            <button class="btn btn-dev-secondary" type="button" onclick="history.back()">{% tr "Orqaga qaytish" %}</button>
+            <a class="btn btn-dev-secondary" href="{% url 'dashboard' %}">{% tr "Bekor qilish" %}</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

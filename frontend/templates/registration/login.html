@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% load i18n_tags %}
+
+{% block title %}{% tr "Kirish" %}{% endblock %}
+
+{% block content %}
+<div class="login-wrap">
+    <div class="login-panel">
+        <div class="terminal-top">
+            <span></span>
+            <span></span>
+            <span></span>
+            <code>auth@devteam:~</code>
+        </div>
+        <div class="card-body p-4 p-md-5">
+            <span class="terminal-label">$ ssh devteam-monitor</span>
+            <h1 class="display-6 mb-2">{% tr "Tizimga kirish" %}</h1>
+            <p class="text-muted mb-4">{% tr "Manager va developer workspace uchun xavfsiz login." %}</p>
+
+            <form method="post" action="{% url 'set_language' %}" class="mb-3">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                <select class="form-select" name="language" onchange="this.form.submit()">
+                    {% for code, label in site_languages %}
+                        <option value="{{ code }}" {% if site_language == code %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </form>
+
+            <div class="demo-box mb-4">
+                <div><strong>{% tr "Bosh mutaxassis" %}:</strong> manager / manager123</div>
+                <div><strong>{% tr "Developer" %}:</strong> backend / dev123</div>
+            </div>
+
+            {% if form.errors %}
+                <div class="alert alert-danger">{% tr "Login yoki parol noto'g'ri. Qayta urinib ko'ring." %}</div>
+            {% endif %}
+
+            <form method="post">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label" for="id_username">{% tr "Login" %}</label>
+                    <div class="input-prefix">
+                        <span>&gt;</span>
+                        <input class="form-control" id="id_username" name="username" autocomplete="username" required>
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label" for="id_password">{% tr "Parol" %}</label>
+                    <div class="input-prefix">
+                        <span>*</span>
+                        <input class="form-control" id="id_password" name="password" type="password" autocomplete="current-password" required>
+                    </div>
+                </div>
+                <button class="btn btn-dev-primary w-100 py-3" type="submit">{% tr "Kirish" %}</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

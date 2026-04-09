@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% load progress_tags %}
+{% load i18n_tags %}
+
+{% block title %}{% tr "Loyihalar" %}{% endblock %}
+
+{% block content %}
+<div class="hero-panel mb-4">
+    <span class="terminal-label">$ manager --projects</span>
+    <h1 class="h3 mb-1">{% tr "Loyihalar" %}</h1>
+    <p class="text-muted mb-0">{% tr "Bu bo'limda faqat tugallanmagan loyihalar ko'rsatiladi." %}</p>
+</div>
+
+<div class="row g-3">
+    {% for project in project_cards %}
+        <div class="col-md-4">
+            <a class="card project-card text-decoration-none h-100" href="{% url 'project_detail' project.id %}">
+                <div class="card-body">
+                    <span class="code-path">src/projects/{{ project.id }}</span>
+                    <h3 class="h5">{{ project.name }}</h3>
+                    <p class="text-muted mb-2">{{ project.task_count }} {% tr "ta issue" %} | {{ project.done_count }} {% tr "tasi bajarilgan" %}</p>
+                    <div class="progress mb-2">
+                        <div class="progress-bar {{ project.progress_percent|progress_color_class }}" style="width: {{ project.progress_percent }}%">{{ project.progress_percent }}%</div>
+                    </div>
+                    <span class="badge dev-badge">{% tr "boardni ochish" %}</span>
+                </div>
+            </a>
+        </div>
+    {% empty %}
+        <p class="text-muted">{% tr "Sizda tugallanmagan loyiha yo'q." %}</p>
+    {% endfor %}
+</div>
+{% endblock %}
