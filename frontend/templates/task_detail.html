@@ -20,8 +20,6 @@
                     <dd class="col-sm-8">{{ task.start_date }} - {{ task.deadline }}</dd>
                     <dt class="col-sm-4">{% tr "Qolgan vaqt" %}</dt>
                     <dd class="col-sm-8">{{ task.deadline_label }}</dd>
-                    <dt class="col-sm-4">{% tr "Prioritet" %}</dt>
-                    <dd class="col-sm-8">{{ task.get_priority_display|trf }}</dd>
                     <dt class="col-sm-4">{% tr "Status" %}</dt>
                     <dd class="col-sm-8">{{ task.get_status_display|trf }}</dd>
                     <dt class="col-sm-4">{% tr "Holat" %}</dt>
@@ -65,6 +63,12 @@
                     {% endif %}
                 {% else %}
                     <p class="text-muted">{% tr "Manager monitoring qiladi va topshirilgan vazifani tasdiqlaydi." %}</p>
+                    <form method="post" enctype="multipart/form-data" class="mb-3">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="update_file">
+                        {{ manager_file_form.as_p }}
+                        <button class="btn btn-dev-secondary" type="submit">{% tr "Faylni yangilash" %}</button>
+                    </form>
                     {% if task.completion_requested %}
                         <form method="post" class="mb-3">
                             {% csrf_token %}

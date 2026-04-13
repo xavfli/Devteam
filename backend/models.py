@@ -106,15 +106,6 @@ class Project(models.Model):
 class Task(models.Model):
     """Developerga biriktirilgan vazifa, muddati, statusi va topshirig'ini saqlaydi."""
 
-    PRIORITY_LOW = 'low'
-    PRIORITY_MEDIUM = 'medium'
-    PRIORITY_HIGH = 'high'
-    PRIORITY_CHOICES = [
-        (PRIORITY_LOW, 'Low'),
-        (PRIORITY_MEDIUM, 'Medium'),
-        (PRIORITY_HIGH, 'High'),
-    ]
-
     STATUS_TODO = 'todo'
     STATUS_IN_PROGRESS = 'in_progress'
     STATUS_DONE = 'done'
@@ -130,7 +121,6 @@ class Task(models.Model):
     assigned_to = models.ForeignKey(User, on_delete=models.CASCADE, related_name='tasks')
     start_date = models.DateField()
     deadline = models.DateField()
-    priority = models.CharField(max_length=10, choices=PRIORITY_CHOICES, default=PRIORITY_MEDIUM)
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default=STATUS_TODO)
     progress = models.PositiveSmallIntegerField(default=0)
     submission_file = models.FileField(upload_to='submissions/', blank=True, null=True)

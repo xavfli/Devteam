@@ -7,7 +7,7 @@ from django.contrib.auth.models import User
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
-from .forms import DeveloperCreateForm, DeveloperTaskForm, ProfileEditForm, ProjectForm, TaskForm
+from .forms import DeveloperCreateForm, DeveloperTaskForm, ManagerTaskFileForm, ProfileEditForm, ProjectForm, TaskForm
 from .models import Profile, Project, Task
 from .notifications import send_telegram_notification
 from .translations import DEFAULT_LANGUAGE, normalize_language, translate_text
@@ -289,7 +289,7 @@ def task_create(request):
         messages.error(request, 'Bu loyihaga vazifa qo‘shishga ruxsat yo‘q.')
         return redirect('dashboard')
 
-    form = TaskForm(request.POST or None, manager=request.user, fixed_project=fixed_project)
+    form = TaskForm(request.POST or None, request.FILES or None, manager=request.user, fixed_project=fixed_project)
     if request.method == 'POST' and form.is_valid():
         task = form.save()
         developer_profile = get_user_profile(task.assigned_to)
@@ -399,9 +399,7 @@ def profile_edit(request, user_id):
     """Manager developer/manager profilini, developer esa o'z profilini tahrirlaydi."""
     target_user = get_object_or_404(User.objects.select_related('profile'), id=user_id)
     requester_profile = get_user_profile(request.user)
-    can_edit = request.user == target_user
-    if requester_profile.role == Profile.ROLE_MANAGER and target_user.profile.role == Profile.ROLE_MANAGER:
-        can_edit = True
+    can_edit = request.user == target_user or request.user.is_superuser
     if not can_edit:
         messages.error(request, 'Bu profilni tahrirlashga ruxsat yo‘q.')
         return redirect('dashboard')
@@ -443,6 +441,7 @@ def manager_profile(request, manager_id):
         'developer_count': developers.count(),
         'late_tasks': [task for task in tasks if task.is_late()],
         'can_view_manager_projects': requester_profile.role == Profile.ROLE_MANAGER,
+        'can_edit_profile': request.user == manager or request.user.is_superuser,
     }
     return render(request, 'manager_profile.html', context)
 
@@ -458,6 +457,7 @@ def task_detail(request, task_id):
         return redirect('dashboard')
 
     form = DeveloperTaskForm(request.POST or None, request.FILES or None, instance=task)
+    manager_file_form = ManagerTaskFileForm(request.POST or None, request.FILES or None, instance=task)
     if request.method == 'POST':
         if profile.role == Profile.ROLE_MANAGER:
             if not request.user.is_superuser and task.project.manager != request.user:
@@ -468,6 +468,10 @@ def task_detail(request, task_id):
                 task.completion_requested = False
                 task.save()
                 messages.success(request, 'Vazifa manager tomonidan tasdiqlandi va bajarildi deb belgilandi.')
+                return redirect('task_detail', task_id=task.id)
+            if request.POST.get('action') == 'update_file' and manager_file_form.is_valid():
+                manager_file_form.save()
+                messages.success(request, 'Vazifa fayli yangilandi.')
                 return redirect('task_detail', task_id=task.id)
             messages.error(request, "Manager faqat topshirilgan vazifani tasdiqlaydi yoki kuzatadi.")
             return redirect('task_detail', task_id=task.id)
@@ -485,7 +489,11 @@ def task_detail(request, task_id):
                 messages.success(request, 'Vazifa maʼlumotlari yangilandi.')
             return redirect('task_detail', task_id=task.id)
 
-    return render(request, 'task_detail.html', {'task': task, 'form': form, 'profile': profile})
+    return render(
+        request,
+        'task_detail.html',
+        {'task': task, 'form': form, 'profile': profile, 'manager_file_form': manager_file_form},
+    )
 
 
 @manager_required

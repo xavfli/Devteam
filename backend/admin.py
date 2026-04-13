@@ -28,6 +28,6 @@ class ProjectAdmin(admin.ModelAdmin):
 class TaskAdmin(admin.ModelAdmin):
     """Admin panelda vazifalar monitoringi uchun ro'yxat sozlamalari."""
 
-    list_display = ('title', 'project', 'assigned_to', 'deadline', 'priority', 'status', 'progress')
-    list_filter = ('status', 'priority', 'deadline')
+    list_display = ('title', 'project', 'assigned_to', 'deadline', 'status', 'progress')
+    list_filter = ('status', 'deadline')
     search_fields = ('title', 'description', 'assigned_to__username', 'project__name')

@@ -7,7 +7,7 @@
     <div class="card-body">
         <span class="terminal-label">$ issue create</span>
         <h1 class="h4 mb-3">Yangi vazifa</h1>
-        <form method="post">
+        <form method="post" enctype="multipart/form-data">
             {% csrf_token %}
             {% if fixed_project %}
                 <div class="mb-3">
@@ -21,7 +21,7 @@
                 <p>{{ form.assigned_to.label_tag }} {{ form.assigned_to }}</p>
                 <p>{{ form.start_date.label_tag }} {{ form.start_date }}</p>
                 <p>{{ form.deadline.label_tag }} {{ form.deadline }}</p>
-                <p>{{ form.priority.label_tag }} {{ form.priority }}</p>
+                <p>{{ form.submission_file.label_tag }} {{ form.submission_file }}</p>
             {% else %}
                 {{ form.as_p }}
             {% endif %}

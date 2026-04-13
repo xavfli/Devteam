@@ -16,10 +16,7 @@
         <div class="col-md-6">
             <div class="card task-card h-100">
                 <div class="card-body">
-                    <div class="d-flex justify-content-between">
-                        <h2 class="h5">{{ task.title }}</h2>
-                        <span class="badge text-bg-warning">{{ task.get_priority_display }}</span>
-                    </div>
+                    <h2 class="h5">{{ task.title }}</h2>
                     <p class="text-muted mb-1"><span class="code-path">repo/{{ task.project.name }}</span> | {% tr "Deadline:" %} {{ task.deadline }} | {{ task.deadline_label }}</p>
                     <p class="text-muted mb-3">
                         {% tr "Manager profili" %}:

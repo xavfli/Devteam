@@ -17,6 +17,9 @@
         </div>
         <div>
             <button class="btn btn-dev-secondary me-2" type="button" onclick="history.back()">{% tr "Orqaga qaytish" %}</button>
+            {% if can_edit_profile %}
+                <a class="btn btn-dev-secondary me-2" href="{% url 'profile_edit' manager.id %}">{% tr "Profilni tahrirlash" %}</a>
+            {% endif %}
             {% if profile.telegram_username %}
                 <a class="btn btn-dev-primary" href="{{ profile.telegram_url }}" target="_blank" rel="noopener">{% tr "Telegram profil" %}</a>
             {% else %}

@@ -127,7 +127,7 @@ class TaskForm(forms.ModelForm):
 
     class Meta:
         model = Task
-        fields = ['project', 'title', 'description', 'assigned_to', 'start_date', 'deadline', 'priority']
+        fields = ['project', 'title', 'description', 'assigned_to', 'start_date', 'deadline', 'submission_file']
         widgets = {
             'project': forms.Select(attrs={'class': 'form-select'}),
             'title': forms.TextInput(attrs={'class': 'form-control'}),
@@ -135,7 +135,7 @@ class TaskForm(forms.ModelForm):
             'assigned_to': forms.Select(attrs={'class': 'form-select'}),
             'start_date': forms.DateInput(attrs={'class': 'form-control date-compact', 'type': 'date'}),
             'deadline': forms.DateInput(attrs={'class': 'form-control date-compact', 'type': 'date'}),
-            'priority': forms.Select(attrs={'class': 'form-select'}),
+            'submission_file': forms.FileInput(attrs={'class': 'form-control'}),
         }
 
     def __init__(self, *args, manager=None, fixed_project=None, **kwargs):
@@ -186,6 +186,25 @@ class DeveloperTaskForm(forms.ModelForm):
         }
         labels = {
             'developer_comment': 'Komment',
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for _, field in self.fields.items():
+            field.label = translate_text(field.label)
+
+
+class ManagerTaskFileForm(forms.ModelForm):
+    """Manager taskga biriktiriladigan faylni yuklashi yoki yangilashi uchun forma."""
+
+    class Meta:
+        model = Task
+        fields = ['submission_file']
+        widgets = {
+            'submission_file': forms.FileInput(attrs={'class': 'form-control'}),
+        }
+        labels = {
+            'submission_file': 'Vazifa fayli',
         }
 
     def __init__(self, *args, **kwargs):

@@ -218,7 +218,6 @@ class TaskCreateFixedProjectTests(TestCase):
                 'assigned_to': self.developer.id,
                 'start_date': date.today(),
                 'deadline': date.today() + timedelta(days=3),
-                'priority': Task.PRIORITY_MEDIUM,
             },
         )
 
